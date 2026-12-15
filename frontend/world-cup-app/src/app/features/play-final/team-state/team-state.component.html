@@ -1,0 +1,221 @@
+
+<div class="page-wrap">
+
+  <div *ngIf="pageState.loading" class="empty-state">
+    <div class="empty-icon">⏳</div>
+    <p>Cargando estado del equipo...</p>
+  </div>
+
+  <div *ngIf="!pageState.loading && pageState.errorMessage" class="empty-state">
+    <div class="empty-icon">❌</div>
+    <p>{{ pageState.errorMessage }}</p>
+  </div>
+
+  <div *ngIf="!pageState.loading && !pageState.errorMessage && pageState.showNoFinalState" class="empty-state">
+    <div class="empty-icon">📭</div>
+    <p>No hay final activa. Simulá el mundial primero.</p>
+  </div>
+
+  <ng-container *ngIf="!pageState.loading && !pageState.errorMessage && !pageState.showNoFinalState && pageState.data as data">
+
+    <div class="info-bar">
+      <span class="info-icon">⏱</span>
+      <span>Minuto <strong>{{ data.minute }}'</strong></span>
+      <span class="ts-sep">•</span>
+      <span>Turno <strong>{{ data.turn }}</strong></span>
+      <span class="ts-sep">•</span>
+      <span>Marcador <strong>{{ data.score }}</strong></span>
+    </div>
+
+    <div class="grid-2">
+
+      <!-- Equipo local -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">{{ data.team.flag }} {{ data.team.name }}</span>
+          <span class="badge badge-primary">Local</span>
+        </div>
+
+        <p class="team-meta-row">
+          <span>{{ data.team.formation }}</span>
+          <span class="ts-sep">•</span>
+          <span>{{ data.team.strategyLabel || data.team.strategy }}</span>
+          <span class="ts-sep">•</span>
+          <span>{{ data.team.coachName }}</span>
+        </p>
+
+        <div class="ts-tactics mt-16">
+          <div class="ts-tac-row">
+            <span class="ts-tac-lbl">Ataque</span>
+            <div class="ts-bar-track">
+              <div class="ts-bar-fill ts-attack" [style.width.%]="getTacticalValue(data.team, 'attack')"></div>
+            </div>
+            <span class="ts-tac-val">{{ getTacticalValue(data.team, 'attack') }}%</span>
+          </div>
+          <div class="ts-tac-row">
+            <span class="ts-tac-lbl">Mediocampo</span>
+            <div class="ts-bar-track">
+              <div class="ts-bar-fill ts-midfield" [style.width.%]="getTacticalValue(data.team, 'midfield')"></div>
+            </div>
+            <span class="ts-tac-val">{{ getTacticalValue(data.team, 'midfield') }}%</span>
+          </div>
+          <div class="ts-tac-row">
+            <span class="ts-tac-lbl">Defensa</span>
+            <div class="ts-bar-track">
+              <div class="ts-bar-fill ts-defense" [style.width.%]="getTacticalValue(data.team, 'defense')"></div>
+            </div>
+            <span class="ts-tac-val">{{ getTacticalValue(data.team, 'defense') }}%</span>
+          </div>
+        </div>
+
+        <div class="squad-section-lbl mt-16">En cancha · {{ data.team.onField.length }}</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Pos</th>
+                <th>Nombre</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let p of sortByPosition(data.team.onField)">
+                <td>{{ p.shirtNumber }}</td>
+                <td><span class="pos-tag" [ngClass]="'pos-' + getPositionTag(p)">{{ getPositionTag(p) }}</span></td>
+                <td>{{ p.displayName || p.name }}</td>
+                <td><span class="badge" [ngClass]="getEnergyClass(getEnergyLabel(p))">{{ getEnergyLabel(p) }}</span></td>
+              </tr>
+              <tr *ngIf="!data.team.onField.length">
+                <td colspan="4" class="empty-cell">Sin jugadores en cancha</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="squad-section-lbl mt-16">
+          Suplentes · {{ data.team.bench.length }}
+          <span class="badge badge-gray ts-sub-badge">{{ data.team.substitutionsUsed }}/{{ data.team.maxSubstitutions }} cambios</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Pos</th>
+                <th>Nombre</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let p of sortByPosition(data.team.bench)">
+                <td>{{ p.shirtNumber }}</td>
+                <td><span class="pos-tag" [ngClass]="'pos-' + getPositionTag(p)">{{ getPositionTag(p) }}</span></td>
+                <td>{{ p.displayName || p.name }}</td>
+                <td><span class="badge" [ngClass]="getEnergyClass(getEnergyLabel(p))">{{ getEnergyLabel(p) }}</span></td>
+              </tr>
+              <tr *ngIf="!data.team.bench.length">
+                <td colspan="4" class="empty-cell">Sin suplentes disponibles</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Equipo rival -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">{{ data.opponent.flag }} {{ data.opponent.name }}</span>
+          <span class="badge badge-gray">Rival</span>
+        </div>
+
+        <p class="team-meta-row">
+          <span>{{ data.opponent.formation }}</span>
+          <span class="ts-sep">•</span>
+          <span>{{ data.opponent.strategyLabel || data.opponent.strategy }}</span>
+          <span class="ts-sep">•</span>
+          <span>{{ data.opponent.coachName }}</span>
+        </p>
+
+        <div class="ts-tactics mt-16">
+          <div class="ts-tac-row">
+            <span class="ts-tac-lbl">Ataque</span>
+            <div class="ts-bar-track">
+              <div class="ts-bar-fill ts-attack" [style.width.%]="getTacticalValue(data.opponent, 'attack')"></div>
+            </div>
+            <span class="ts-tac-val">{{ getTacticalValue(data.opponent, 'attack') }}%</span>
+          </div>
+          <div class="ts-tac-row">
+            <span class="ts-tac-lbl">Mediocampo</span>
+            <div class="ts-bar-track">
+              <div class="ts-bar-fill ts-midfield" [style.width.%]="getTacticalValue(data.opponent, 'midfield')"></div>
+            </div>
+            <span class="ts-tac-val">{{ getTacticalValue(data.opponent, 'midfield') }}%</span>
+          </div>
+          <div class="ts-tac-row">
+            <span class="ts-tac-lbl">Defensa</span>
+            <div class="ts-bar-track">
+              <div class="ts-bar-fill ts-defense" [style.width.%]="getTacticalValue(data.opponent, 'defense')"></div>
+            </div>
+            <span class="ts-tac-val">{{ getTacticalValue(data.opponent, 'defense') }}%</span>
+          </div>
+        </div>
+
+        <div class="squad-section-lbl mt-16">En cancha · {{ data.opponent.onField.length }}</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Pos</th>
+                <th>Nombre</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let p of sortByPosition(data.opponent.onField)">
+                <td>{{ p.shirtNumber }}</td>
+                <td><span class="pos-tag" [ngClass]="'pos-' + getPositionTag(p)">{{ getPositionTag(p) }}</span></td>
+                <td>{{ p.displayName || p.name }}</td>
+                <td><span class="badge" [ngClass]="getEnergyClass(getEnergyLabel(p))">{{ getEnergyLabel(p) }}</span></td>
+              </tr>
+              <tr *ngIf="!data.opponent.onField.length">
+                <td colspan="4" class="empty-cell">Sin jugadores en cancha</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="squad-section-lbl mt-16">
+          Suplentes · {{ data.opponent.bench.length }}
+          <span class="badge badge-gray ts-sub-badge">{{ data.opponent.substitutionsUsed }}/{{ data.opponent.maxSubstitutions }} cambios</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Pos</th>
+                <th>Nombre</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let p of sortByPosition(data.opponent.bench)">
+                <td>{{ p.shirtNumber }}</td>
+                <td><span class="pos-tag" [ngClass]="'pos-' + getPositionTag(p)">{{ getPositionTag(p) }}</span></td>
+                <td>{{ p.displayName || p.name }}</td>
+                <td><span class="badge" [ngClass]="getEnergyClass(getEnergyLabel(p))">{{ getEnergyLabel(p) }}</span></td>
+              </tr>
+              <tr *ngIf="!data.opponent.bench.length">
+                <td colspan="4" class="empty-cell">Sin suplentes disponibles</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </ng-container>
+
+</div>

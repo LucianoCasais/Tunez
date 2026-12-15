@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120" role="img" aria-labelledby="title">
+  <title id="title">Escudo de Túnez</title>
+  <defs>
+    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E4002B"/>
+      <stop offset="1" stop-color="#9E0B22"/>
+    </linearGradient>
+  </defs>
+  <path d="M50 4 L92 17 V58 C92 87 73 105 50 116 C27 105 8 87 8 58 V17 Z"
+        fill="url(#shield)" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M50 13 L84 23.5 V58 C84 82 68 97 50 106.5 C32 97 16 82 16 58 V23.5 Z"
+        fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.5"/>
+  <circle cx="50" cy="57" r="27" fill="#FFFFFF"/>
+  <circle cx="48" cy="57" r="20" fill="#E4002B"/>
+  <circle cx="53" cy="57" r="16" fill="#FFFFFF"/>
+  <polygon fill="#E4002B"
+           points="45,57 51.91,54.75 51.91,47.49 56.18,53.37 63.09,51.12 58.82,57 63.09,62.88 56.18,60.63 51.91,66.51 51.91,59.25"/>
+</svg>

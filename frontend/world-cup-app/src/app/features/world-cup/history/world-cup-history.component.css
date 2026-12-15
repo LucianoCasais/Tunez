@@ -1,0 +1,54 @@
+.history-meta,
+.history-final span,
+.history-label,
+.history-detail {
+  color: var(--text-muted);
+}
+
+.history-meta {
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.history-final {
+  font-size: 14px;
+  margin-top: 6px;
+}
+
+.history-highlights {
+  margin-top: 12px;
+}
+
+.history-highlight {
+  background: var(--bg-card-hover);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.history-label {
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.history-name {
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.history-detail {
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.history-mine {
+  border-color: var(--team-primary);
+  background: var(--team-highlight);
+}
+
+@media (max-width: 640px) {
+  .podium-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -1,0 +1,358 @@
+.coaching-layout {
+  align-items: stretch;
+}
+
+.coaching-panel {
+  background: rgb(217, 215, 215);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 16px;
+  color:black;
+  margin-bottom: 5px;
+}
+
+.coaching-panel-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: black;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 12px;
+}
+
+.coaching-current-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.aptitudeBar {
+  width: 85%;
+}
+
+.coaching-current-lbl {
+  font-size: 10px;
+  color: Black;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 10px;
+}
+
+.coaching-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 25px;
+  padding: 0 12px;
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.4px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.badge-accent {
+  background: #e70013;
+}
+
+.coach-profile-pill-row {
+  margin-top: 8px;
+  margin-bottom: 12px;
+}
+
+.coach-profile-summary {
+  border: 1px solid #e70013;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+}
+
+.profile-chip-small {
+  font-size: 9px;
+  line-height: 1;
+  padding: 0 8px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0.4px;
+}
+
+.coach-profile-summary-description {
+  font-size: 11px;
+  color: black;
+  line-height: 1.5;
+  padding: 2px 1px 0;
+}
+
+.coaching-select {
+  min-width: 150px;
+  max-width: 180px;
+}
+
+.coaching-controls-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 180px) minmax(150px, 180px) minmax(180px, max-content);
+  gap: 10px;
+  align-items: start;
+}
+
+.coaching-formation-control {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.coaching-compatibility {
+  border-top: 1px solid var(--border-color);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.strategy-profile-summary {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color);
+  border-left: 2px solid var(--team-accent);
+  border-radius: 8px;
+  padding: 9px 11px;
+  max-width: 100%;
+}
+
+.strategy-profile-summary-spacing {
+  margin-top: 12px;
+}
+
+.strategy-profile-summary-description {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.coaching-compatibility-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.coaching-compatibility-row {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 8px;
+  align-items: start;
+  margin-bottom: 8px;
+}
+
+.coaching-compatibility-label {
+  font-size: 11px;
+  color: black;
+  padding-top: 3px;
+}
+
+.coaching-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.coaching-chip-list .badge {
+  font-size: 10px;
+  padding: 3px 10px;
+  color:#e70013;
+}
+
+.btn {  
+  background-color: #e70013;
+}
+
+.coaching-reset-btn {
+  border-color: var(--team-accent);
+  color:#8c8c8c;
+  background: #f5b9be;
+}
+
+.coaching-reset-btn:hover:not(:disabled) {
+  background: #e70013;
+  color: white;
+  border-color: transparent;
+}
+
+.coaching-reset-inline {
+  width: auto;
+  white-space: nowrap;
+  padding: 7px 12px;
+  font-size: 12px;
+}
+
+.coaching-team-rating-header {
+  margin-bottom: 10px;
+}
+
+.coaching-compatibility-status {
+  display: flex;
+  align-items: flex-end;
+  margin-top: 30px;
+}
+
+.coaching-status-pill {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 999px;
+  letter-spacing: 0.2px;
+}
+
+.coaching-status-incompatible {
+  background: red;
+  color: white;
+  border: 1px solid rgba(255, 127, 117, 0.35);
+}
+
+.coaching-status-compatible {
+  background: rgb(14, 205, 14);
+  color: white;
+  border: 1px solid rgba(143, 227, 168, 0.32);
+}
+
+.coaching-status-original {
+  background: rgb(54, 189, 243);
+  color: white;
+  border: 1px solid rgba(140, 196, 255, 0.35);
+}
+
+.team-rating-delta {
+  font-size: 10px;
+  margin-left: 5px;
+  font-weight: 700;
+}
+
+.team-rating-delta-penalty {
+  margin-left: 3px;
+}
+
+.team-rating-delta-positive {
+  color: rgb(14, 205, 14);
+}
+
+.team-rating-delta-negative {
+  color: red;
+}
+
+.team-rating-track {
+  position: relative;
+  flex: 1;
+  height: 8px;
+  background: var(--bg-card-hover, #2a2a35);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.team-rating-segment {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 0;
+}
+
+.team-rating-segment-positive {
+  background: rgba(84, 201, 114, 0.65);
+  border-radius: 0;
+}
+
+.team-rating-segment-negative {
+  background: rgba(214, 78, 78, 0.7);
+  border-radius: 0;
+}
+
+.team-rating-val {
+  width: 70px;
+}
+
+.stat-bar-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-bar-track {
+  height: 8px;
+  background: var(--bg-card-hover, #2a2a35);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.stat-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--team-accent, #e70013);
+  opacity: 0.7;
+  border-radius: 4px;
+  transition: width 0.4s;
+}
+
+.metric-label-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge-primary {
+  color: white;
+}
+
+.metric-label-uppercase {
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.team-rating-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.team-rating-base {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 0px 0px 0px 4px;
+  background: var(--team-accent, #e70013);
+  opacity: 0.55;
+  transition: width 0.4s;
+}
+
+.tunisia {
+  background-color: #E70013;
+  margin-top: 20px;
+  margin-bottom: 20px;
+}
+
+tr:hover {
+    background-color: transparent;
+}
+
+.tun-flag {
+  background-image: url(https://static.vecteezy.com/system/resources/previews/011/600/483/original/tunisia-flag-waving-background-for-patriotic-and-national-design-vector.jpg) ;
+  
+}
+
+@media (max-width: 960px) {
+  .coaching-current-row {
+    grid-template-columns: 1fr;
+  }
+
+  .coaching-controls-row {
+    grid-template-columns: 1fr;
+  }
+
+  .coaching-compatibility-row {
+    grid-template-columns: 1fr;
+  }
+}

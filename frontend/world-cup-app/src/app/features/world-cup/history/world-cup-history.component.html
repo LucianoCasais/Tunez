@@ -1,0 +1,121 @@
+<section class="card">
+  <div class="card-header">
+    <span class="card-title">Historial de Mundiales</span>
+    <span class="badge badge-primary" *ngIf="pageState.selectedTeamLabel">{{ pageState.selectedTeamLabel }}</span>
+  </div>
+
+  <div class="empty-state" *ngIf="pageState.loading">
+    <div class="empty-icon">⏳</div>
+    <p>Cargando historial...</p>
+  </div>
+
+  <div class="empty-state" *ngIf="!pageState.loading && pageState.errorMessage">
+    <div class="empty-icon">⚠️</div>
+    <p>{{ pageState.errorMessage }}</p>
+  </div>
+
+  <div class="empty-state" *ngIf="!pageState.loading && !pageState.errorMessage && pageState.showNoDataState">
+    <div class="empty-icon">📜</div>
+    <p>Todavía no hay Mundiales simulados. Simulá uno para empezar el historial.</p>
+    <a class="btn btn-primary mt-16" [routerLink]="simulateRoute">Ir a Simular final</a>
+  </div>
+
+  <div class="info-bar mt-16" *ngIf="!pageState.loading && !pageState.errorMessage && pageState.totalWorldCups > 0">
+    <span>
+      📜 {{ plural(pageState.totalWorldCups, 'Mundial simulado', 'Mundiales simulados') }}, del más reciente al más antiguo.
+      <ng-container *ngIf="pageState.selectedTeamLabel">{{ pageState.selectedTeamLabel }} aparece resaltado.</ng-container>
+    </span>
+  </div>
+</section>
+
+<ng-container *ngIf="!pageState.loading && !pageState.errorMessage">
+  <section class="card mt-16" *ngFor="let worldCup of pageState.worldCups; trackBy: trackByWorldCupId">
+    <div class="card-header">
+      <span class="card-title">🏆 {{ worldCup.editionLabel }}</span>
+      <span class="badge" [ngClass]="worldCup.status === 'ENDED' ? 'badge-green' : 'badge-gray'">{{ worldCup.statusLabel }}</span>
+    </div>
+
+    <p class="history-meta">
+      <span [title]="worldCup.worldCupId">{{ worldCup.worldCupIdShort }}</span>
+      <span *ngIf="worldCup.finalPlayedAt"> · Final jugada el {{ worldCup.finalPlayedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+    </p>
+    <p class="history-final">
+      <strong>Final:</strong> {{ worldCup.finalScoreLabel }}
+      <span>· {{ worldCup.finalResolutionLabel }}</span>
+    </p>
+
+    <div class="podium-row mt-16">
+      <div
+        *ngFor="let place of podiumPlaces"
+        class="podium-card"
+        [class.history-mine]="isSelectedTeam(worldCup[place.key].teamId)">
+        <div class="podium-medal">{{ place.medal }}</div>
+        <div class="podium-flag">{{ worldCup[place.key].hasData ? worldCup[place.key].flag : '❔' }}</div>
+        <div class="podium-name">{{ worldCup[place.key].hasData ? worldCup[place.key].teamName : 'Por definir' }}</div>
+        <div class="podium-place">{{ place.label }}</div>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="stat-box">
+        <div class="stat-value">{{ worldCup.totalMatches }}</div>
+        <div class="stat-label">Partidos</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value">{{ worldCup.totalGoals }}</div>
+        <div class="stat-label">Goles</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value">{{ worldCup.avgGoalsPerMatch | number: '1.2-2' }}</div>
+        <div class="stat-label">Goles por partido</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value">{{ worldCup.yellowCards }} / {{ worldCup.redCards }}</div>
+        <div class="stat-label">Amarillas / Rojas</div>
+      </div>
+    </div>
+
+    <div class="grid-4 history-highlights">
+      <div class="history-highlight" [class.history-mine]="isSelectedTeam(worldCup.topScorer.teamId)">
+        <div class="history-label">⚽ Goleador</div>
+        <ng-container *ngIf="worldCup.topScorer.hasData; else noData">
+          <div class="history-name">{{ worldCup.topScorer.teamFlag }} {{ worldCup.topScorer.playerName }}</div>
+          <div class="history-detail">{{ worldCup.topScorer.teamName }} · {{ plural(worldCup.topScorer.value, 'gol', 'goles') }}</div>
+        </ng-container>
+      </div>
+
+      <div class="history-highlight" [class.history-mine]="isSelectedTeam(worldCup.topAssist.teamId)">
+        <div class="history-label">🎯 Asistidor</div>
+        <ng-container *ngIf="worldCup.topAssist.hasData; else noData">
+          <div class="history-name">{{ worldCup.topAssist.teamFlag }} {{ worldCup.topAssist.playerName }}</div>
+          <div class="history-detail">{{ worldCup.topAssist.teamName }} · {{ plural(worldCup.topAssist.value, 'asistencia', 'asistencias') }}</div>
+        </ng-container>
+      </div>
+
+      <div class="history-highlight" [class.history-mine]="isSelectedTeam(worldCup.fairPlay.teamId)">
+        <div class="history-label">🤝 Fair Play</div>
+        <ng-container *ngIf="worldCup.fairPlay.hasData; else noData">
+          <div class="history-name">{{ worldCup.fairPlay.teamFlag }} {{ worldCup.fairPlay.teamName }}</div>
+          <div class="history-detail">
+            {{ plural(worldCup.fairPlay.fairPlayPoints, 'punto', 'puntos') }} ({{ worldCup.fairPlay.yellowCards }} 🟨 {{ worldCup.fairPlay.redCards }} 🟥)
+          </div>
+        </ng-container>
+      </div>
+
+      <div class="history-highlight" [class.history-mine]="isSelectedTeam(worldCup.worstFairPlay.teamId)">
+        <div class="history-label">🟥 Peor Fair Play</div>
+        <ng-container *ngIf="worldCup.worstFairPlay.hasData; else noData">
+          <div class="history-name">{{ worldCup.worstFairPlay.teamFlag }} {{ worldCup.worstFairPlay.teamName }}</div>
+          <div class="history-detail">
+            {{ plural(worldCup.worstFairPlay.fairPlayPoints, 'punto', 'puntos') }} ({{ worldCup.worstFairPlay.yellowCards }} 🟨 {{ worldCup.worstFairPlay.redCards }} 🟥)
+            · puesto {{ worldCup.worstFairPlay.fairPlayRank }} de {{ worldCup.worstFairPlay.totalRankedTeams }}
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </section>
+</ng-container>
+
+<ng-template #noData>
+  <div class="history-detail">Disponible cuando se juegue la final.</div>
+</ng-template>

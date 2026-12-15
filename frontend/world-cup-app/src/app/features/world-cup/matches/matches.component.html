@@ -1,0 +1,85 @@
+<section class="card">
+  <div class="card-header">
+    <span class="card-title">Partidos del Mundial</span>
+    <span class="badge badge-primary" *ngIf="pageState.selectedTeamLabel">{{ pageState.selectedTeamLabel }}</span>
+  </div>
+
+  <div class="stage-tabs mt-16" *ngIf="pageState.stages.length > 0" role="tablist" aria-label="Filtrar partidos por fase">
+    <button
+      *ngFor="let stage of pageState.stages"
+      type="button"
+      role="tab"
+      class="stage-tab"
+      [class.active]="stage.stage === pageState.selectedStage"
+      [attr.aria-selected]="stage.stage === pageState.selectedStage"
+      (click)="onStageChange(stage.stage)">
+      {{ stage.label }} ({{ stage.count }})
+    </button>
+  </div>
+
+  <div class="empty-state" *ngIf="pageState.loading">
+    <div class="empty-icon">⏳</div>
+    <p>Cargando partidos...</p>
+  </div>
+
+  <div class="empty-state" *ngIf="!pageState.loading && pageState.errorMessage">
+    <div class="empty-icon">⚠️</div>
+    <p>{{ pageState.errorMessage }}</p>
+  </div>
+
+  <div class="empty-state" *ngIf="!pageState.loading && !pageState.errorMessage && pageState.showNoSimulationState">
+    <div class="empty-icon">🏟️</div>
+    <p>Todavía no hay un Mundial simulado. Simulalo para ver los partidos.</p>
+    <a class="btn btn-primary mt-16" [routerLink]="simulateRoute">Ir a Simular final</a>
+  </div>
+
+  <ng-container *ngIf="!pageState.loading && !pageState.errorMessage && !pageState.showNoSimulationState">
+    <div class="info-bar">
+      <span>📅 {{ getSummaryText(pageState.totalMatches, pageState.playedMatches, pageState.pendingMatches) }}</span>
+      <span *ngIf="hasSelectedTeamMatches">· Los partidos de {{ pageState.selectedTeamLabel }} aparecen resaltados.</span>
+    </div>
+
+    <div class="match-grid mt-16" *ngIf="pageState.matches.length > 0">
+      <article
+        *ngFor="let match of pageState.matches; trackBy: trackByMatchCode"
+        class="match-card"
+        [class.match-card-mine]="match.isSelectedTeamMatch">
+        <div class="match-card-top">
+          <span class="match-code-lbl">{{ getCardCaption(match) }}</span>
+          <span class="match-res-lbl">{{ match.resolutionLabel }}</span>
+        </div>
+
+        <div class="match-teams-row">
+          <div class="match-team-info" [class.match-winner]="match.winnerTeamId && match.winnerTeamId === match.homeTeamId">
+            <div class="match-flag">{{ match.homeFlag }}</div>
+            {{ match.homeTeamName }}
+          </div>
+          <div class="match-score">
+            <div class="match-score-big">{{ match.scoreLabel }}</div>
+            <div class="match-pen" *ngIf="match.penaltyLabel">{{ match.penaltyLabel }}</div>
+          </div>
+          <div class="match-team-info" [class.match-winner]="match.winnerTeamId && match.winnerTeamId === match.awayTeamId">
+            <div class="match-flag">{{ match.awayFlag }}</div>
+            {{ match.awayTeamName }}
+          </div>
+        </div>
+
+        <div class="match-card-foot">
+          <em *ngIf="match.isPending">Partido aún no disputado</em>
+          <ng-container *ngIf="!match.isPending">
+            <div *ngIf="match.playerOfMatchName">
+              ⭐ Figura: <span class="match-pom">{{ match.playerOfMatchName }}</span> {{ match.playerOfMatchFlag }}
+            </div>
+            <div *ngIf="match.goalsSummary">⚽ {{ match.goalsSummary }}</div>
+            <div *ngIf="match.cardsSummary">Tarjetas: {{ match.cardsSummary }}</div>
+          </ng-container>
+        </div>
+      </article>
+    </div>
+
+    <div class="empty-state" *ngIf="pageState.matches.length === 0">
+      <div class="empty-icon">📅</div>
+      <p>No hay partidos para esta fase.</p>
+    </div>
+  </ng-container>
+</section>

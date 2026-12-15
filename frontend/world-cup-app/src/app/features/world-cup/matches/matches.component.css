@@ -1,0 +1,28 @@
+.match-card-mine {
+  border-color: var(--team-primary);
+  box-shadow: inset 3px 0 0 var(--team-primary);
+}
+
+.match-flag {
+  font-size: 20px;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.match-winner {
+  color: var(--team-primary);
+}
+
+.match-score {
+  text-align: center;
+}
+
+.match-pen {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.match-card-foot div + div {
+  margin-top: 4px;
+}
