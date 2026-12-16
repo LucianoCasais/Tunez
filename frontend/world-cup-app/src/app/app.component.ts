@@ -38,25 +38,25 @@ export class AppComponent implements OnInit {
     'route.myTeam.history.title': 'Historia del Equipo',
     'route.myTeam.history.subtitle': 'Títulos internacionales',
     'route.myTeam.rivals.title': 'Rivales históricos',
-    'route.myTeam.rivals.subtitle': 'Pendiente de desarrollo por el alumno',
+    'route.myTeam.rivals.subtitle': 'Historial de enfrentamientos contra otras selecciones',
     'route.worldCup.simulate.title': 'Simular Final',
     'route.worldCup.simulate.subtitle': 'Iniciar y monitorear simulación de la final',
     'route.worldCup.groups.title': 'Fase de grupos',
-    'route.worldCup.groups.subtitle': 'Pendiente de desarrollo por el alumno',
+    'route.worldCup.groups.subtitle': 'Tablas de posiciones de cada grupo',
     'route.worldCup.journey.title': 'Camino del equipo',
-    'route.worldCup.journey.subtitle': 'Pendiente de desarrollo por el alumno',
+    'route.worldCup.journey.subtitle': 'Recorrido del equipo partido a partido',
     'route.worldCup.matches.title': 'Partidos',
     'route.worldCup.matches.subtitle': 'Resultados y detalles por fase',
     'route.worldCup.stats.title': 'Estadísticas y premios',
-    'route.worldCup.stats.subtitle': 'Pendiente de desarrollo por el alumno',
+    'route.worldCup.stats.subtitle': 'Podio, goleadores y premios del Mundial',
     'route.worldCup.history.title': 'Historial de mundiales',
     'route.worldCup.history.subtitle': 'Podio y estadísticas de cada edición',
     'route.final.live.title': 'Eventos en vivo',
-    'route.final.live.subtitle': 'Pendiente de desarrollo por el alumno',
+    'route.final.live.subtitle': 'Minuto a minuto de la final',
     'route.final.teamState.title': 'Estado del equipo',
-    'route.final.teamState.subtitle': 'Pendiente de desarrollo por el alumno',
+    'route.final.teamState.subtitle': 'Energía, tarjetas y cambios de los jugadores',
     'route.final.chat.title': 'Jugar la final',
-    'route.final.chat.subtitle': 'Pendiente de desarrollo por el alumno',
+    'route.final.chat.subtitle': 'Tomá las decisiones del partido',
     'route.fallback.title': 'World Cup 2026',
     'route.fallback.subtitle': 'Aplicación del trabajo práctico',
   };
@@ -69,6 +69,10 @@ export class AppComponent implements OnInit {
       .initializeContext()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({ error: () => undefined });
+  }
+
+  get sidebarTeamName(): string {
+    return this.uiVisualsService.getTeamName(this.crestTeamId, this.lang) || this.teamName;
   }
 
   get teamFlag(): string {

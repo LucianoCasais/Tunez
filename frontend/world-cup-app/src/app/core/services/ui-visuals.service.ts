@@ -63,6 +63,62 @@ export class UiVisualsService {
     FAIR_PLAY: '🤝',
   };
 
+  private static readonly TEAM_NAMES: Record<string, { es: string; en: string }> = {
+    alg: { es: 'Argelia', en: 'Algeria' },
+    arg: { es: 'Argentina', en: 'Argentina' },
+    aus: { es: 'Australia', en: 'Australia' },
+    aut: { es: 'Austria', en: 'Austria' },
+    bel: { es: 'Bélgica', en: 'Belgium' },
+    bih: { es: 'Bosnia y Herzegovina', en: 'Bosnia and Herzegovina' },
+    bra: { es: 'Brasil', en: 'Brazil' },
+    can: { es: 'Canadá', en: 'Canada' },
+    civ: { es: 'Costa de Marfil', en: 'Ivory Coast' },
+    col: { es: 'Colombia', en: 'Colombia' },
+    cpv: { es: 'Cabo Verde', en: 'Cape Verde' },
+    cro: { es: 'Croacia', en: 'Croatia' },
+    cuw: { es: 'Curazao', en: 'Curacao' },
+    cze: { es: 'República Checa', en: 'Czech Republic' },
+    drc: { es: 'RD del Congo', en: 'DR Congo' },
+    ecu: { es: 'Ecuador', en: 'Ecuador' },
+    egy: { es: 'Egipto', en: 'Egypt' },
+    eng: { es: 'Inglaterra', en: 'England' },
+    esp: { es: 'España', en: 'Spain' },
+    fra: { es: 'Francia', en: 'France' },
+    ger: { es: 'Alemania', en: 'Germany' },
+    gha: { es: 'Ghana', en: 'Ghana' },
+    hai: { es: 'Haití', en: 'Haiti' },
+    irn: { es: 'Irán', en: 'Iran' },
+    irq: { es: 'Irak', en: 'Iraq' },
+    jor: { es: 'Jordania', en: 'Jordan' },
+    jpn: { es: 'Japón', en: 'Japan' },
+    kor: { es: 'Corea del Sur', en: 'South Korea' },
+    mar: { es: 'Marruecos', en: 'Morocco' },
+    mex: { es: 'México', en: 'Mexico' },
+    ned: { es: 'Países Bajos', en: 'Netherlands' },
+    nor: { es: 'Noruega', en: 'Norway' },
+    nzl: { es: 'Nueva Zelanda', en: 'New Zealand' },
+    pan: { es: 'Panamá', en: 'Panama' },
+    par: { es: 'Paraguay', en: 'Paraguay' },
+    por: { es: 'Portugal', en: 'Portugal' },
+    qat: { es: 'Catar', en: 'Qatar' },
+    rsa: { es: 'Sudáfrica', en: 'South Africa' },
+    sau: { es: 'Arabia Saudita', en: 'Saudi Arabia' },
+    sco: { es: 'Escocia', en: 'Scotland' },
+    sen: { es: 'Senegal', en: 'Senegal' },
+    sui: { es: 'Suiza', en: 'Switzerland' },
+    swe: { es: 'Suecia', en: 'Sweden' },
+    tun: { es: 'Túnez', en: 'Tunisia' },
+    tur: { es: 'Turquía', en: 'Turkey' },
+    uru: { es: 'Uruguay', en: 'Uruguay' },
+    usa: { es: 'Estados Unidos', en: 'United States' },
+    uzb: { es: 'Uzbekistán', en: 'Uzbekistan' },
+  };
+
+  getTeamName(teamId?: string | null, lang: 'es' | 'en' = 'es'): string {
+    const normalizedTeamId = (teamId ?? '').trim().toLowerCase();
+    return UiVisualsService.TEAM_NAMES[normalizedTeamId]?.[lang] ?? '';
+  }
+
   getTeamFlag(teamId?: string | null): string {
     const normalizedTeamId = (teamId ?? '').trim().toLowerCase();
     return UiVisualsService.TEAM_FLAGS[normalizedTeamId] ?? '⚽';
