@@ -60,12 +60,13 @@ export class JourneyService extends AbstractBaseService {
     super(adminService);
   }
 
-  async getTeamJourney(lang: string = 'es') {
+  async getTeamJourney(lang?: string) {
     try {
       const teamId = this.getCurrentTeamId(); 
-      const rawData = await this.worldCupFeatureApiService.getTeamJourney(teamId, lang);
+      const resolvedLang = this.resolveLang(lang);
+      const rawData = await this.worldCupFeatureApiService.getTeamJourney(teamId, resolvedLang);
       
-      return this.mapJourneyResponse(rawData as RawJourneyResponse, lang);
+      return this.mapJourneyResponse(rawData as RawJourneyResponse, resolvedLang);
       
     } catch (error) {
       ErrorUtils.mapWorldCupApiError(error, JOURNEY_API_ERROR_STATUS_MAP, JOURNEY_API_ERROR_FALLBACK);
@@ -80,16 +81,13 @@ export class JourneyService extends AbstractBaseService {
         ? '- vs -' 
         : `${match.goalsFor} - ${match.goalsAgainst}`;
 
-      const opponentFlag = `assets/flags/${match.opponentTeamId}.svg`;
-
       return {
         ...match,
         stageLabel: this.translateStage(match.stage, lang),
         scoreLabel: scoreLabel,
         resultLabel: this.translateResult(match.result, lang),
         resultStyle: match.result,
-        resolutionLabel: this.translateResolution(match.resolution, lang),
-        opponentFlag: opponentFlag
+        resolutionLabel: this.translateResolution(match.resolution, lang)
       };
     });
 
@@ -108,7 +106,9 @@ export class JourneyService extends AbstractBaseService {
       'ROUND_OF_16': lang === 'es' ? 'Octavos de Final' : 'Round of 16',
       'QUARTER_FINALS': lang === 'es' ? 'Cuartos de Final' : 'Quarter Finals',
       'SEMI_FINALS': lang === 'es' ? 'Semifinales' : 'Semi Finals',
+      'THIRD_PLACE': lang === 'es' ? 'Tercer Puesto' : 'Third Place',
       'FINAL': lang === 'es' ? 'Final' : 'Final',
+      'CHAMPION': lang === 'es' ? 'Campeón' : 'Champion',
     };
     return stages[stage] || stage;
   }

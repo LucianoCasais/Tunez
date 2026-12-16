@@ -2,7 +2,6 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { JourneyService } from './service/journey.service'; 
 import { JourneyViewModel } from './model/journey-view-model.interface'; 
-import { UiVisualsService } from '../../../core/services/ui-visuals.service'; 
 
 @Component({
   selector: 'app-journey',
@@ -14,10 +13,7 @@ export class JourneyPageComponent implements OnInit, OnDestroy {
   public pageState!: JourneyViewModel; 
   private subscription: Subscription = new Subscription();
 
-  constructor(
-    private journeyService: JourneyService,
-    private uiVisuals: UiVisualsService 
-  ) {}
+  constructor(private journeyService: JourneyService) {}
 
   ngOnInit(): void {
     this.subscription.add(
@@ -26,11 +22,6 @@ export class JourneyPageComponent implements OnInit, OnDestroy {
       })
     );
     this.journeyService.loadJourney();
-  }
-
-
-  getFlag(teamId: string): string {
-    return this.uiVisuals.getTeamFlag(teamId);
   }
 
   ngOnDestroy(): void {
