@@ -84,10 +84,8 @@ export class CoachingService extends BaseApiService {
 
     combineLatest([this.appContextService.currentTeamId$, this.appContextService.lang$])
       .pipe(
-        tap(([lang]) => (this.pageState.lang = lang === 'en' ? 'en' : 'es')),
-        switchMap(([teamId]) => combineLatest([
-          this.loadCoaching(teamId)
-          ]).pipe(map(() => undefined)))
+        tap(([, lang]) => (this.pageState.lang = lang === 'en' ? 'en' : 'es')),
+        switchMap(() => this.loadCoaching())
       )
       .subscribe();
       
@@ -117,14 +115,12 @@ public onFormationChange(formation: string): void {
 
 
  public saveStrategy(): void {
-  const teamId = this.adminService.getCurrentTeam()?.teamId ?? '';
-  if (!teamId || !this.pageState.selectedStrategy) return;
+  if (!this.pageState.selectedStrategy) return;
 
   this.pageState.savingStrategy = true;
   this.pageState.savingFormation = true; 
 
   this.post<void>('/my-team/saveStrategy', {
-    teamId,
     strategy: this.pageState.selectedStrategy,
     lang: this.pageState.lang 
   }).pipe(
@@ -135,7 +131,6 @@ public onFormationChange(formation: string): void {
     switchMap((result) => {
       if (result === null) return of(null);
       return this.post<void>('/my-team/saveFormation', {
-        teamId,
         formation: this.pageState.selectedFormation,
         lang: this.pageState.lang
       }).pipe(
@@ -160,14 +155,11 @@ public onFormationChange(formation: string): void {
 
 
   public resetToDefault(): void {
-    const teamId = this.adminService.getCurrentTeam()?.teamId ?? '';
-    if (!teamId) return;
-
     this.pageState.savingResetDefault = true;
 
     this.post<{ strategy: string; formation: string }>(
       `/my-team/resetTeamTactics`,
-      { teamId }
+      {}
     )
       .pipe(
         tap((response) => {
@@ -178,7 +170,7 @@ public onFormationChange(formation: string): void {
             if (this.pageState.strategy) this.pageState.strategy.strategy = data.strategy;
             if (this.pageState.formation) this.pageState.formation.formation = data.formation;
           }
-          this.loadCoaching(teamId).subscribe();
+          this.loadCoaching().subscribe();
         }),
         catchError(() => {
           this.pageState.errorMessage = 'No se pudo restaurar la táctica. Intente nuevamente.';
@@ -193,11 +185,11 @@ public onFormationChange(formation: string): void {
 
   
 
-   private loadCoaching(teamId: string): Observable<void> {
+   private loadCoaching(): Observable<void> {
       this.pageState.loading = true;
       this.pageState.errorMessage = '';
 
-      return this.get<CoachingOverviewData>(`/my-team/coach?teamId=${teamId}&lang=${this.pageState.lang}`).pipe(
+      return this.get<CoachingOverviewData>('/my-team/coach', { lang: this.pageState.lang }).pipe(
       map((response) => response?.data),
       tap((data: CoachingOverviewData) => {
         this.pageState.coach = data.coach;

@@ -85,11 +85,11 @@ export class CoachingService extends AbstractBaseService{
     }
 
     public async saveStrategy (
-      teamId: string, 
       strategy: string, 
       lang?: string
     ): Promise<SelectMatchStrategyApiResponse> {
       try {       
+          const teamId = this.getCurrentTeamId();
           const response = await this.worldCupFeatureApiService.selectMatchStrategy(teamId, strategy, lang);
           return response;
       } catch (error) {
@@ -98,11 +98,11 @@ export class CoachingService extends AbstractBaseService{
     }
 
     public async saveFormation (
-      teamId: string, 
       formation: string, 
       lang?: string
     ): Promise<SelectMatchFormationApiResponse> {
       try {       
+          const teamId = this.getCurrentTeamId();
           const response = await this.worldCupFeatureApiService.selectMatchFormation(teamId, formation, lang);
           return response;
       } catch (error) {
@@ -110,10 +110,9 @@ export class CoachingService extends AbstractBaseService{
       }
     }
 
-    public async resetTeamTactics (
-      teamId: string
-    ): Promise<ResetTeamTacticsApiResponse> {
+    public async resetTeamTactics (): Promise<ResetTeamTacticsApiResponse> {
       try {       
+          const teamId = this.getCurrentTeamId();
           const response = await this.worldCupFeatureApiService.resetTeamTactics(teamId);
           return response;
       } catch (error) {
@@ -124,15 +123,16 @@ export class CoachingService extends AbstractBaseService{
 
 
     public async getCoachAndStrategy(
-        teamId?: string, 
         lang?: string, 
       ): Promise<CoachAndStrategyResponse> {
         try {
+          const teamId = this.getCurrentTeamId();
+          const resolvedLang = this.resolveLang(lang);
 
           const coachResponse = await this.worldCupFeatureApiService.getTeamCoaching(teamId);
           const coach = coachResponse[0];
 
-          const profileData = await this.worldCupFeatureApiService.getTeamCoachProfile(teamId);
+          const profileData = await this.worldCupFeatureApiService.getTeamCoachProfile(resolvedLang);
           const myProfileData = filterProfileDataForCoach(profileData.coachProfiles, coach.profile);
 
           const myCoach = new CoachModel({
@@ -177,9 +177,9 @@ export class CoachingService extends AbstractBaseService{
           myStats.current_strategy = statsResponse.current_strategy;
           myStats.current_formation = statsResponse.current_formation;
 
-          const allStrategies = await this.worldCupFeatureApiService.getMatchStrategies(lang);
+          const allStrategies = await this.worldCupFeatureApiService.getMatchStrategies(resolvedLang);
 
-          const allFormations = await this.worldCupFeatureApiService.getMatchFormations(lang);
+          const allFormations = await this.worldCupFeatureApiService.getMatchFormations(resolvedLang);
 
           const myBaseRatings = this.createBaseRatings(myStats);
 

@@ -118,11 +118,11 @@ export class WorldCupFeatureApiService extends AbstractBaseService {
     });
   }
 
-  public async getTeamCoachProfile(teamId: string): Promise<CoachProfileApiItem> {
-    return this.getEndpointData<CoachProfileApiItem>(`/reference/coach-profiles?lang= ${this.getCurrentLang()}`, {
-      teamId: teamId
-    }); 
-  } 
+  public async getTeamCoachProfile(lang?: string): Promise<CoachProfileApiItem> {
+    return this.getEndpointData<CoachProfileApiItem>('/reference/coach-profiles', {
+      lang: this.resolveLang(lang),
+    });
+  }
 
   
   public async getCurrentGroups(): Promise<any[]> {

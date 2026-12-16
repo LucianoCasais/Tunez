@@ -1,68 +1,32 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { LanguageEnum } from '../../../basic/model/language.enum';
 
 export class CoachQueryRequest {
 
-    
-    @ApiPropertyOptional({ example: 'tun' })
-    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-    @IsString()
-    @MaxLength(3)
-    teamId?: string;
-
+    @ApiPropertyOptional({ enum: [LanguageEnum.ES, LanguageEnum.EN], default: LanguageEnum.ES })
     @IsOptional()
-    @ApiPropertyOptional({ example: 'es' })
-    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-    @IsString()
-    @MaxLength(2)
-    lang?: string;
-    
+    @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
+    @IsEnum(LanguageEnum)
+    lang?: LanguageEnum;
+
 }
 
-export class SaveStrategyRequest {
+export class SaveStrategyRequest extends CoachQueryRequest {
 
-    @ApiPropertyOptional({ example: 'tun' })
+    @ApiProperty({ example: 'ATTACK' })
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @IsString()
-    @MaxLength(3)
-    teamId: string;
-
-    @ApiPropertyOptional({ example: 'ATTACK' })
-    @IsString()
-    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+    @IsNotEmpty()
     strategy: string;
-
-    @ApiPropertyOptional({ example: 'es' })
-    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-    @IsString()
-    @MaxLength(2)
-    lang?: string; 
 }
 
-export class SaveFormationRequest {
-    @ApiPropertyOptional({ example: 'tun' })
-    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-    @IsString()
-    @MaxLength(3)
-    teamId: string;
+export class SaveFormationRequest extends CoachQueryRequest {
 
-    @ApiPropertyOptional({ example: '4-4-2' })
-    @IsString()
+    @ApiProperty({ example: '4-4-2' })
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+    @IsString()
+    @IsNotEmpty()
     formation: string;
-
-    @ApiPropertyOptional({ example: 'es' })
-    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-    @IsString()
-    @MaxLength(2)
-    lang?: string; 
-}
-
-export class ResetTeamTacticsRequest {
-    @ApiPropertyOptional({ example: 'tun' })
-    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-    @IsString()
-    @MaxLength(3)
-    teamId: string;
 }
