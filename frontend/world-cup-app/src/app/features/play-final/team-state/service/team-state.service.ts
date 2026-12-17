@@ -1,8 +1,8 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, combineLatest, finalize, map, of, switchMap, tap } from 'rxjs';
 import { BaseApiService } from '../../../../core/services/base-api.service';
 import { UiVisualsService } from '../../../../core/services/ui-visuals.service';
-import { SimulationApiResponse } from '../../../world-cup/simulate/model/simulate-api.interface';
 import { TeamStateApiResponse } from '../model/team-state-api.interface';
 import { TeamStateViewModel } from '../model/team-state-view-model.interface';
 
@@ -56,43 +56,29 @@ export class TeamStateService extends BaseApiService {
     this.pageState.loading = true;
     this.pageState.errorMessage = '';
 
-    return this.get<SimulationApiResponse>('/world-cup/current', { lang }).pipe(
+    return this.get<TeamStateApiResponse>('/final-match/team-state', { lang }).pipe(
     map((response) => response?.data),
-    switchMap((simulation) => {
-        const finalMatchId = simulation?.finalMatchId?.trim();
-
-        if (!finalMatchId) {
+    tap((data) => {
+        this.pageState.data = data ? this.normalizeData(data) : null;
+        this.pageState.showNoFinalState = !data;
+    }),
+    map(() => undefined as void),
+    catchError((error: HttpErrorResponse) => {
         this.pageState.data = null;
+        if (this.isTeamStateUnavailableError(error)) {
         this.pageState.showNoFinalState = true;
         return of(undefined);
         }
-
-        return this.get<TeamStateApiResponse>('/final-match/team-state', {
-        matchId: finalMatchId,
-        lang,
-        }).pipe(
-        map((teamStateResponse) => teamStateResponse?.data),
-        tap((data) => {
-            this.pageState.data = data ? this.normalizeData(data) : null;
-            this.pageState.showNoFinalState = !data;
-        }),
-        map(() => undefined as void),
-        catchError(() => {
-            this.pageState.data = null;
-            this.pageState.showNoFinalState = true;
-            this.pageState.errorMessage = 'No se pudo cargar el estado del equipo. Intenta nuevamente.';
-            return of(undefined);
-        }),
-        );
-        }),
-        catchError(() => {
-        this.pageState.data = null;
-        this.pageState.showNoFinalState = true;
-        this.pageState.errorMessage = 'No se pudo cargar la final actual. Intenta nuevamente.';
+        this.pageState.showNoFinalState = false;
+        this.pageState.errorMessage = 'No se pudo cargar el estado del equipo. Intenta nuevamente.';
         return of(undefined);
-        }),
-        finalize(() => (this.pageState.loading = false)),
+    }),
+    finalize(() => (this.pageState.loading = false)),
     );
+    }
+
+    private isTeamStateUnavailableError(error: HttpErrorResponse): boolean {
+    return error?.error?.responseMessage?.messageCode === 'WC_TEAM_STATE_UNAVAILABLE';
     }
 
     private normalizeData(data: TeamStateApiResponse): TeamStateApiResponse {
