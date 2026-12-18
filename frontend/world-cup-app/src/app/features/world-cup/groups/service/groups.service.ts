@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, catchError, finalize, map, of, tap } from 'rxjs';
 import { BaseApiService } from '../../../../core/services/base-api.service';
@@ -39,15 +40,25 @@ export class GroupsService extends BaseApiService {
         this.pageState.showNoSimulationState = this.pageState.groups.length === 0;
       }),
       map(() => undefined),
-      catchError(() => {
-        this.pageState.errorMessage = 'No se pudo cargar la fase de grupos.';
-        this.pageState.showNoSimulationState = true;
+      catchError((error: HttpErrorResponse) => {
+        this.pageState.groups = [];
+        this.pageState.selectedGroup = null;
+        this.pageState.selectedGroupData = null;
+        this.pageState.showNoSimulationState = this.isGroupsUnavailableError(error);
+        this.pageState.errorMessage = this.pageState.showNoSimulationState
+          ? ''
+          : 'No se pudo cargar la fase de grupos.';
         return of(undefined);
       }),
       finalize(() => (this.pageState.loading = false)),
     );
   }
-    selectGroup(groupName: string): void {
+
+  private isGroupsUnavailableError(error: HttpErrorResponse): boolean {
+    return error?.error?.responseMessage?.messageCode === 'WC_GROUPS_UNAVAILABLE';
+  }
+
+  selectGroup(groupName: string): void {
     this.pageState.selectedGroup = groupName;
     this.pageState.selectedGroupData =
       this.pageState.groups.find((g) => g.group === groupName) ?? null;
