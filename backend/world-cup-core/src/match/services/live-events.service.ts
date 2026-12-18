@@ -136,7 +136,9 @@ export class LiveEventsService extends AbstractBaseService {
     try {
       const activeLang = this.resolveLang(lang);
       const raw = await this.worldCupFeatureApiService.getMatchCurrentStats(activeLang) as unknown as MatchCurrentStatsResponse;
-      const rawEvents = raw.events ?? [];
+      const rawEvents = [...(raw.events ?? [])].sort(
+        (a, b) => a.minute - b.minute || a.statId - b.statId,
+      );
 
       const events: LiveEventFeedApiItem[] = rawEvents.map(
         (event: MatchCurrentStatsEvent) => {
