@@ -144,10 +144,9 @@
 .award-info h3 {
   margin: 0;
   font-size: 1rem;
-  text-transform: capitalize;
 }
 .award-winner { margin: 4px 0; font-size: 0.9rem; }
-.award-team { margin: 4px 0; font-size: 0.85rem; color: #555; display: flex; align-items: center; gap: 6px; }
+.award-team { margin: 4px 0; font-size: 0.85rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
 .award-reason { margin: 6px 0 0 0; font-size: 0.85rem; color: #777; font-style: italic; }
 
 /* Placeholders y Carga */

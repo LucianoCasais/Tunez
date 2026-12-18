@@ -1,6 +1,9 @@
-import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
+import { Injectable, HttpStatus } from '@nestjs/common';
 import { AbstractBaseService } from '../../basic/abstract-base.service';
 import { AdminService } from '../../admin/admin.service';
+import { ApiErrorMappingRule, ApiErrorStatusMap, ErrorUtils } from '../../basic/error/error.utils';
+import { LanguageEnum } from '../../basic/model/language.enum';
+import { WorldCupCoreErrorCode } from '../../basic/model/world-cup-core-error-code.enum';
 import { WorldCupFeatureApiService } from '../../basic/world-cup-feature-api.service';
 
 interface MatchCurrentStatsTeam {
@@ -54,7 +57,6 @@ interface MatchCurrentStatsResponse {
 interface LiveEventsTeamApiItem {
   id: string;
   name: string;
-  flag: string;
   strategy: string;
   strategyLabel: string;
   formation: string;
@@ -86,7 +88,7 @@ interface LiveEventFeedApiItem {
   playerName: string | null;
 }
 
-interface LiveEventsApiResponse {
+export interface LiveEventsApiResponse {
   teamId: string;
   lang: string;
   matchId: string;
@@ -104,12 +106,22 @@ interface LiveEventsApiResponse {
   events: LiveEventFeedApiItem[];
 }
 
-interface LiveEventsResponse {
-  success: boolean;
-  serverTime: string;
-  responseMessage: string;
-  data: LiveEventsApiResponse;
-}
+const FINAL_MATCH_UNAVAILABLE_RULE: ApiErrorMappingRule = {
+  messageCode: WorldCupCoreErrorCode.WC_FINAL_MATCH_UNAVAILABLE,
+  message: 'Todavía no hay una final iniciada o jugada en el Mundial actual.',
+  statusCode: HttpStatus.CONFLICT,
+};
+
+const LIVE_EVENTS_API_ERROR_STATUS_MAP: ApiErrorStatusMap = {
+  [HttpStatus.NOT_FOUND]: FINAL_MATCH_UNAVAILABLE_RULE,
+  [HttpStatus.CONFLICT]: FINAL_MATCH_UNAVAILABLE_RULE,
+};
+
+const LIVE_EVENTS_API_ERROR_FALLBACK: ApiErrorMappingRule = {
+  messageCode: WorldCupCoreErrorCode.WC_FINAL_MATCH_FETCH_FAILED,
+  message: 'No se pudieron cargar los eventos de la final.',
+  statusCode: HttpStatus.BAD_GATEWAY,
+};
 
 @Injectable()
 export class LiveEventsService extends AbstractBaseService {
@@ -120,12 +132,15 @@ export class LiveEventsService extends AbstractBaseService {
     super(adminService);
   }
 
-  async getLiveEvents(lang?: string): Promise<LiveEventsResponse> {
+  async getLiveEvents(lang?: string): Promise<LiveEventsApiResponse> {
     try {
-      const activeLang = lang || this.getCurrentLang();
+      const activeLang = this.resolveLang(lang);
       const raw = await this.worldCupFeatureApiService.getMatchCurrentStats(activeLang) as unknown as MatchCurrentStatsResponse;
+      const rawEvents = [...(raw.events ?? [])].sort(
+        (a, b) => a.minute - b.minute || a.statId - b.statId,
+      );
 
-      const events: LiveEventFeedApiItem[] = (raw.events ?? []).map(
+      const events: LiveEventFeedApiItem[] = rawEvents.map(
         (event: MatchCurrentStatsEvent) => {
           const typeStr = event.eventType ?? 'INFO';
           let style: 'goal' | 'yellow' | 'red' | 'sub' | 'info' = 'info';
@@ -170,62 +185,52 @@ export class LiveEventsService extends AbstractBaseService {
         },
       );
 
+      const isInProgress = Boolean(raw.isActive) && !raw.isFinished;
+      const zone = isInProgress ? rawEvents[rawEvents.length - 1]?.zone ?? null : null;
+
       return {
-        success: true,
-        serverTime: new Date().toISOString(),
-        responseMessage: '',
-        data: {
-          teamId: raw.team?.id ?? '',
-          lang: activeLang,
-          matchId: raw.matchId ?? '',
-          isActive: raw.isActive ?? false,
-          isFinished: raw.isFinished ?? false,
-          minute: raw.minute ?? 0,
-          turn: raw.turn ?? 0,
-          zone: null,
-          zoneLabel: '-',
-          score: raw.score ?? '0-0',
-          team: {
-            id: raw.team?.id ?? '',
-            name: raw.team?.name ?? '',
-            flag: this.getFlag(raw.team?.id),
-            strategy: raw.team?.strategy ?? '',
-            strategyLabel: raw.team?.strategy ?? '',
-            formation: raw.team?.formation ?? '',
-            coachName: raw.team?.coachName ?? '',
-            coachProfile: raw.team?.coachProfile ?? '',
-          },
-          opponent: {
-            id: raw.opponent?.id ?? '',
-            name: raw.opponent?.name ?? '',
-            flag: this.getFlag(raw.opponent?.id),
-            strategy: raw.opponent?.strategy ?? '',
-            strategyLabel: raw.opponent?.strategy ?? '',
-            formation: raw.opponent?.formation ?? '',
-            coachName: raw.opponent?.coachName ?? '',
-            coachProfile: raw.opponent?.coachProfile ?? '',
-          },
-          summary: {
-            teamGoals: raw.summary?.teamGoals ?? 0,
-            opponentGoals: raw.summary?.opponentGoals ?? 0,
-            teamYellowCards: raw.summary?.teamYellowCards ?? 0,
-            opponentYellowCards: raw.summary?.opponentYellowCards ?? 0,
-            teamRedCards: raw.summary?.teamRedCards ?? 0,
-            opponentRedCards: raw.summary?.opponentRedCards ?? 0,
-            totalGoals: (raw.summary?.teamGoals ?? 0) + (raw.summary?.opponentGoals ?? 0),
-          },
-          playerOfMatch: null,
-          events,
+        teamId: raw.team?.id ?? '',
+        lang: activeLang,
+        matchId: raw.matchId ?? '',
+        isActive: raw.isActive ?? false,
+        isFinished: raw.isFinished ?? false,
+        minute: raw.minute ?? 0,
+        turn: raw.turn ?? 0,
+        zone,
+        zoneLabel: zone ? this.getZoneLabel(zone, activeLang) : '',
+        score: raw.score ?? '0-0',
+        team: {
+          id: raw.team?.id ?? '',
+          name: raw.team?.name ?? '',
+          strategy: raw.team?.strategy ?? '',
+          strategyLabel: raw.team?.strategy ?? '',
+          formation: raw.team?.formation ?? '',
+          coachName: raw.team?.coachName ?? '',
+          coachProfile: raw.team?.coachProfile ?? '',
         },
+        opponent: {
+          id: raw.opponent?.id ?? '',
+          name: raw.opponent?.name ?? '',
+          strategy: raw.opponent?.strategy ?? '',
+          strategyLabel: raw.opponent?.strategy ?? '',
+          formation: raw.opponent?.formation ?? '',
+          coachName: raw.opponent?.coachName ?? '',
+          coachProfile: raw.opponent?.coachProfile ?? '',
+        },
+        summary: {
+          teamGoals: raw.summary?.teamGoals ?? 0,
+          opponentGoals: raw.summary?.opponentGoals ?? 0,
+          teamYellowCards: raw.summary?.teamYellowCards ?? 0,
+          opponentYellowCards: raw.summary?.opponentYellowCards ?? 0,
+          teamRedCards: raw.summary?.teamRedCards ?? 0,
+          opponentRedCards: raw.summary?.opponentRedCards ?? 0,
+          totalGoals: (raw.summary?.teamGoals ?? 0) + (raw.summary?.opponentGoals ?? 0),
+        },
+        playerOfMatch: null,
+        events,
       };
     } catch (error) {
-      if (error instanceof HttpException) {
-        throw error;
-      }
-      throw new HttpException(
-        'No se pudieron cargar los eventos de la final.',
-        HttpStatus.BAD_GATEWAY,
-      );
+      throw ErrorUtils.mapWorldCupApiError(error, LIVE_EVENTS_API_ERROR_STATUS_MAP, LIVE_EVENTS_API_ERROR_FALLBACK);
     }
   }
 
@@ -240,84 +245,14 @@ export class LiveEventsService extends AbstractBaseService {
       .replaceAll('{minute}', String(event.minute ?? ''));
   }
 
-  private getFlag(id?: string | null): string {
-  const teamFlags: Record<string, string> = {
-    
-    alg: '🇩🇿',
-    arg: '🇦🇷',
-    aus: '🇦🇺',
-    bel: '🇧🇪',
-    bra: '🇧🇷',
-    can: '🇨🇦',
-    col: '🇨🇴',
-    cro: '🇭🇷',
-    ecu: '🇪🇨',
-    egy: '🇪🇬',
-    eng: '🏴󠁧󠁢󠁥󠁮󠁧󠁿',
-    esp: '🇪🇸',
-    fra: '🇫🇷',
-    ger: '🇩🇪',
-    gha: '🇬🇭',
-    irn: '🇮🇷',
-    irq: '🇮🇶',
-    jpn: '🇯🇵',
-    kor: '🇰🇷',
-    mar: '🇲🇦',
-    mex: '🇲🇽',
-    ned: '🇳🇱',
-    nor: '🇳🇴',
-    pan: '🇵🇦',
-    par: '🇵🇾',
-    por: '🇵🇹',
-    qat: '🇶🇦',
-    sau: '🇸🇦',
-    sco: '🏴󠁧󠁢󠁳󠁣󠁴󠁿',
-    sen: '🇸🇳',
-    sui: '🇨🇭',
-    swe: '🇸🇪',
-    tun: '🇹🇳',
-    tur: '🇹🇷',
-    uru: '🇺🇾',
-    usa: '🇺🇸',
-    uzb: '🇺🇿',
-    dz: '🇩🇿',
-    ar: '🇦🇷',
-    au: '🇦🇺',
-    be: '🇧🇪',
-    br: '🇧🇷',
-    ca: '🇨🇦',
-    co: '🇨🇴',
-    hr: '🇭🇷',
-    ec: '🇪🇨',
-    eg: '🇪🇬',
-    gb: '🏴󠁧󠁢󠁥󠁮󠁧󠁿',
-    es: '🇪🇸',
-    fr: '🇫🇷',
-    de: '🇩🇪',
-    gh: '🇬🇭',
-    ir: '🇮🇷',
-    iq: '🇮🇶',
-    jp: '🇯🇵',
-    kr: '🇰🇷',
-    ma: '🇲🇦',
-    mx: '🇲🇽',
-    nl: '🇳🇱',
-    no: '🇳🇴',
-    pa: '🇵🇦',
-    py: '🇵🇾',
-    pt: '🇵🇹',
-    qa: '🇶🇦',
-    sa: '🇸🇦',
-    sn: '🇸🇳',
-    ch: '🇨🇭',
-    se: '🇸🇪',
-    tn: '🇹🇳',
-    tr: '🇹🇷',
-    uy: '🇺🇾',
-    us: '🇺🇸',
-    uz: '🇺🇿',
-  };
-
-  return teamFlags[(id ?? '').toLowerCase()] ?? '⚽';
-}
+  private getZoneLabel(zone: string, lang: LanguageEnum): string {
+    const isEs = lang === LanguageEnum.ES;
+    const labels: Record<string, string> = {
+      DEFENSE_THIRD: isEs ? 'Defensa' : 'Defense',
+      MIDFIELD: isEs ? 'Mediocampo' : 'Midfield',
+      ATTACK_THIRD: isEs ? 'Ataque' : 'Attack',
+      BOX: isEs ? 'Área' : 'Box',
+    };
+    return labels[zone] ?? zone;
+  }
 }

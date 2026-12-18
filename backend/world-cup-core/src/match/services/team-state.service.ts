@@ -1,4 +1,4 @@
-import { BadRequestException, HttpStatus, Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { AdminService } from '../../admin/admin.service';
 import { AbstractBaseService } from '../../basic/abstract-base.service';
 import { ApiErrorMappingRule, ApiErrorStatusMap, ErrorUtils } from '../../basic/error/error.utils';
@@ -13,15 +13,19 @@ import {
 } from './helpers/team-state.interface';
 
 
+const TEAM_STATE_UNAVAILABLE_RULE: ApiErrorMappingRule = {
+  messageCode: WorldCupCoreErrorCode.WC_TEAM_STATE_UNAVAILABLE,
+  message: 'Todavía no hay una final iniciada o jugada en el Mundial actual.',
+  statusCode: HttpStatus.CONFLICT,
+};
+
 const TEAM_STATE_API_ERROR_STATUS_MAP: ApiErrorStatusMap = {
-  [HttpStatus.NOT_FOUND]: {
-    messageCode: WorldCupCoreErrorCode.WC_TEAM_STATE_UNAVAILABLE,
-    message: 'Los datos de la alineación no están disponibles.',
-  },
+  [HttpStatus.NOT_FOUND]: TEAM_STATE_UNAVAILABLE_RULE,
+  [HttpStatus.CONFLICT]: TEAM_STATE_UNAVAILABLE_RULE,
 };
 
 const TEAM_STATE_API_ERROR_FALLBACK: ApiErrorMappingRule = {
-  messageCode: WorldCupCoreErrorCode.WC_TEAM_STATE_UNAVAILABLE,
+  messageCode: WorldCupCoreErrorCode.WC_TEAM_STATE_FETCH_FAILED,
   message: 'No es posible acceder a los datos de la World Cup API.',
   statusCode: HttpStatus.BAD_GATEWAY,
 };
@@ -42,18 +46,24 @@ export class TeamStateService extends AbstractBaseService {
     return await this.featureApi.getCurrentWorldCup();
   }
 
-  public async getTeamState(): Promise<TeamStateMappedResponse> {
+  public async getTeamState(lang?: string): Promise<TeamStateMappedResponse> {
     try {
       const currentWc = await this.checkWorldCupStatus();
-      const lang = this.featureApi.getCurrentLang();
+      const activeLang = this.resolveLang(lang);
+      const matchId = currentWc.finalMatchId?.trim();
 
-      if (currentWc.status === 'FINAL_ACTIVE' && currentWc.finalMatchId) {
-        const matchId = currentWc.finalMatchId.trim();
-        const squadData = await this.featureApi.getTeamState(matchId, lang);
-        return this.mapSquadToTeamState(squadData, String(lang));
+      if (!matchId) {
+        throw new HttpException(
+          {
+            messageCode: TEAM_STATE_UNAVAILABLE_RULE.messageCode,
+            message: TEAM_STATE_UNAVAILABLE_RULE.message,
+          },
+          HttpStatus.CONFLICT,
+        );
       }
 
-      throw new BadRequestException('No hay una final activa.');
+      const squadData = await this.featureApi.getTeamState(matchId, activeLang);
+      return this.mapSquadToTeamState(squadData, activeLang);
     } catch (error) {
       throw ErrorUtils.mapWorldCupApiError(error, TEAM_STATE_API_ERROR_STATUS_MAP, TEAM_STATE_API_ERROR_FALLBACK);
     }

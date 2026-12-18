@@ -13,13 +13,15 @@
 
   <div *ngIf="!pageState.loading && !pageState.errorMessage && pageState.showNoFinalState" class="empty-state">
     <div class="empty-icon">📭</div>
-    <p>No hay final activa. Simulá el mundial primero.</p>
+    <p>No hay una final en juego ni una final jugada todavía.</p>
+    <p>Simulá el Mundial e iniciá la final desde Jugar la Final.</p>
   </div>
 
   <ng-container *ngIf="!pageState.loading && !pageState.errorMessage && !pageState.showNoFinalState && pageState.data as data">
 
     <div class="info-bar">
       <span class="info-icon">⏱</span>
+      <span class="badge" [ngClass]="data.isFinished ? 'badge-gray' : 'badge-green'">{{ data.isFinished ? 'Finalizada' : 'En vivo' }}</span>
       <span>Minuto <strong>{{ data.minute }}'</strong></span>
       <span class="ts-sep">•</span>
       <span>Turno <strong>{{ data.turn }}</strong></span>

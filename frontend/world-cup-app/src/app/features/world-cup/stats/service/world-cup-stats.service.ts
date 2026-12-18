@@ -1,17 +1,26 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, forkJoin, of } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { Observable, catchError, finalize, forkJoin, map, of } from 'rxjs';
 import { BaseApiService } from '../../../../core/services/base-api.service';
 import { UiVisualsService } from '../../../../core/services/ui-visuals.service';
-import { WorldCupStatsViewModel } from '../model/world-cup-stats-view-model.interface';
-import { WorldCupStatsApiResponse, StatsAwardItem } from '../model/world-cup-stats-api.interface';
+import {
+  StatsAwardApiItem,
+  StatsLeaderboardApiItem,
+  StatsPlacementApiItem,
+  WorldCupStatsApiResponse,
+} from '../model/world-cup-stats-api.interface';
+import {
+  StatsAwardItem,
+  StatsLeaderboardItem,
+  StatsPodiumItem,
+  WorldCupStatsViewModel,
+} from '../model/world-cup-stats-view-model.interface';
 
 @Injectable({ providedIn: 'root' })
 export class WorldCupStatsService extends BaseApiService {
   private readonly uiVisuals = inject(UiVisualsService);
-  
+
   private readonly pageState: WorldCupStatsViewModel = {
-    lang: 'es',
     loading: true,
     errorMessage: '',
     showNoDataState: false,
@@ -23,13 +32,12 @@ export class WorldCupStatsService extends BaseApiService {
     podium: [],
     topScorers: [],
     topAssists: [],
-    awards: []
+    awards: [],
   };
 
   public get vm(): WorldCupStatsViewModel {
     return this.pageState;
   }
-
 
   public loadStatsAndAwards(): Observable<void> {
     this.pageState.loading = true;
@@ -37,92 +45,77 @@ export class WorldCupStatsService extends BaseApiService {
     this.pageState.showNoDataState = false;
 
     return forkJoin({
-      statsResponse: this.get<WorldCupStatsApiResponse>('/world-cup/current/stats'),
-      awardsResponse: this.get<StatsAwardItem[]>('/world-cup/current/awards')
+      stats: this.get<WorldCupStatsApiResponse>('/world-cup/current/stats'),
+      awards: this.get<StatsAwardApiItem[]>('/world-cup/current/awards'),
     }).pipe(
-      map((res) => {
-        const statsObj = res.statsResponse as any;
-        const statsData = statsObj?.data || statsObj;
-        
-        const awardsObj = res.awardsResponse as any;
-        const awardsData = awardsObj?.data || awardsObj;
-
-        if (!statsData) {
+      map(({ stats, awards }) => this.applyStats(stats.data, awards.data)),
+      catchError((error: HttpErrorResponse) => {
+        if (this.isStatsUnavailableError(error)) {
           this.pageState.showNoDataState = true;
-          this.pageState.loading = false;
-          return;
+          return of(undefined);
         }
 
-        this.pageState.totalMatches = statsData.totalMatches || 0;
-        this.pageState.totalGoals = statsData.totalGoals || 0;
-        this.pageState.avgGoalsPerMatch = statsData.avgGoalsPerMatch || 0;
-        this.pageState.totalYellowCards = statsData.cards?.totalYellowCards || statsData.totalYellowCards || 0;
-        this.pageState.totalRedCards = statsData.cards?.totalRedCards || statsData.totalRedCards || 0;
-
-        this.pageState.podium = [
-          {
-            place: 'CHAMPION',
-            placeLabel: 'Campeón',
-            medal: this.uiVisuals.getFinalChatMessageIcon('CHAMPION'),
-            teamId: statsData.champion?.teamId,
-            teamName: statsData.champion?.teamName,
-            flag: this.uiVisuals.getTeamFlag(statsData.champion?.teamId)
-          },
-          {
-            place: 'RUNNER_UP',
-            placeLabel: 'Subcampeón',
-            medal: this.uiVisuals.getFinalChatMessageIcon('RUNNER_UP'),
-            teamId: statsData.runnerUp?.teamId,
-            teamName: statsData.runnerUp?.teamName,
-            flag: this.uiVisuals.getTeamFlag(statsData.runnerUp?.teamId)
-          },
-          {
-            place: 'THIRD_PLACE',
-            placeLabel: 'Tercer Puesto',
-            medal: this.uiVisuals.getFinalChatMessageIcon('THIRD_PLACE'),
-            teamId: statsData.thirdPlace?.teamId,
-            teamName: statsData.thirdPlace?.teamName,
-            flag: this.uiVisuals.getTeamFlag(statsData.thirdPlace?.teamId)
-          }
-        ];
-
-        this.pageState.topScorers = (statsData.topScorers || []).map((item: any, idx: number) => ({
-          rank: idx + 1,
-          playerName: item.playerName,
-          teamId: item.teamId,
-          teamName: item.teamName,
-          teamFlag: this.uiVisuals.getTeamFlag(item.teamId),
-          value: item.value
-        }));
-
-        this.pageState.topAssists = (statsData.topAssists || []).map((item: any, idx: number) => ({
-          rank: idx + 1,
-          playerName: item.playerName,
-          teamId: item.teamId,
-          teamName: item.teamName,
-          teamFlag: this.uiVisuals.getTeamFlag(item.teamId),
-          value: item.value
-        }));
-
-        this.pageState.awards = (awardsData || []).map((award: StatsAwardItem) => ({
-          code: award.code,
-          title: (award.code || '').replace('_', ' '),
-          icon: this.uiVisuals.getAwardIcon(award.code),
-          winnerName: award.winnerName,
-          teamId: award.teamId,
-          teamName: award.teamName,
-          teamFlag: this.uiVisuals.getTeamFlag(award.teamId),
-          reason: award.reason
-        }));
-
-        this.pageState.loading = false;
+        this.pageState.errorMessage = 'No se pudieron cargar las estadísticas del Mundial.';
+        return of(undefined);
       }),
-      catchError((err) => {
-        console.error('Error procesando estadísticas con BaseApiService:', err);
-        this.pageState.errorMessage = 'No se pudieron procesar las estadísticas finales. Es probable que aun no haya terminado la final';
-        this.pageState.loading = false;
-        return of(void 0);
-      })
+      finalize(() => (this.pageState.loading = false)),
     );
+  }
+
+  private applyStats(stats: WorldCupStatsApiResponse, awards: StatsAwardApiItem[]): void {
+    this.pageState.totalMatches = stats.totalMatches;
+    this.pageState.totalGoals = stats.totalGoals;
+    this.pageState.avgGoalsPerMatch = stats.avgGoalsPerMatch;
+    this.pageState.totalYellowCards = stats.cards.totalYellowCards;
+    this.pageState.totalRedCards = stats.cards.totalRedCards;
+    this.pageState.podium = [
+      ...this.toPodiumItem('CHAMPION', 'Campeón', stats.champion),
+      ...this.toPodiumItem('RUNNER_UP', 'Subcampeón', stats.runnerUp),
+      ...this.toPodiumItem('THIRD_PLACE', 'Tercer Puesto', stats.thirdPlace),
+    ];
+    this.pageState.topScorers = this.toLeaderboard(stats.topScorers);
+    this.pageState.topAssists = this.toLeaderboard(stats.topAssists);
+    this.pageState.awards = awards.map((award) => this.toAwardItem(award));
+  }
+
+  private toPodiumItem(
+    place: StatsPodiumItem['place'],
+    placeLabel: string,
+    team: StatsPlacementApiItem | null,
+  ): StatsPodiumItem[] {
+    if (!team) {
+      return [];
+    }
+
+    return [
+      {
+        place,
+        placeLabel,
+        medal: this.uiVisuals.getFinalChatMessageIcon(place),
+        teamId: team.teamId,
+        teamName: team.teamName,
+        flag: this.uiVisuals.getTeamFlag(team.teamId),
+      },
+    ];
+  }
+
+  private toLeaderboard(items: StatsLeaderboardApiItem[]): StatsLeaderboardItem[] {
+    return items.map((item, index) => ({
+      ...item,
+      rank: index + 1,
+      teamFlag: this.uiVisuals.getTeamFlag(item.teamId),
+    }));
+  }
+
+  private toAwardItem(award: StatsAwardApiItem): StatsAwardItem {
+    return {
+      ...award,
+      icon: this.uiVisuals.getAwardIcon(award.code),
+      teamFlag: this.uiVisuals.getTeamFlag(award.teamId),
+    };
+  }
+
+  private isStatsUnavailableError(error: HttpErrorResponse): boolean {
+    return error?.error?.responseMessage?.messageCode === 'WC_STATS_UNAVAILABLE';
   }
 }

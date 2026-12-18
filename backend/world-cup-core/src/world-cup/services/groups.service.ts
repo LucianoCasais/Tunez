@@ -1,13 +1,27 @@
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { AdminService } from '../../admin/admin.service';
 import { AbstractBaseService } from '../../basic/abstract-base.service';
+import { ApiErrorMappingRule, ApiErrorStatusMap, ErrorUtils } from '../../basic/error/error.utils';
+import { WorldCupCoreErrorCode } from '../../basic/model/world-cup-core-error-code.enum';
 import { WorldCupFeatureApiService } from '../../basic/world-cup-feature-api.service';
+import { GroupModel, GroupsResponseModel } from './model/groups-service.interface';
 
-export interface GroupsResponseModel {
-  teamId: string;
-  selectedGroup: string | null;
-  groups: any[];
-}
+const GROUPS_UNAVAILABLE_RULE: ApiErrorMappingRule = {
+  messageCode: WorldCupCoreErrorCode.WC_GROUPS_UNAVAILABLE,
+  message: 'Todavía no hay un Mundial simulado.',
+  statusCode: HttpStatus.CONFLICT,
+};
+
+const GROUPS_API_ERROR_STATUS_MAP: ApiErrorStatusMap = {
+  [HttpStatus.NOT_FOUND]: GROUPS_UNAVAILABLE_RULE,
+  [HttpStatus.CONFLICT]: GROUPS_UNAVAILABLE_RULE,
+};
+
+const GROUPS_API_ERROR_FALLBACK: ApiErrorMappingRule = {
+  messageCode: WorldCupCoreErrorCode.WC_GROUPS_FETCH_FAILED,
+  message: 'No se pudo cargar la fase de grupos.',
+  statusCode: HttpStatus.BAD_GATEWAY,
+};
 
 @Injectable()
 export class GroupsService extends AbstractBaseService {
@@ -19,13 +33,21 @@ export class GroupsService extends AbstractBaseService {
   }
 
   public async getGroups(): Promise<GroupsResponseModel> {
-    const teamId = this.getCurrentTeamId();
-    const groups = await this.worldCupFeatureApiService.getCurrentGroups();
+    try {
+      const teamId = this.getCurrentTeamId();
+      const apiGroups = await this.worldCupFeatureApiService.getCurrentGroups();
 
-    const selectedGroup = groups.find((g) =>
-      g.teams.some((t) => t.teamId === teamId),
-    )?.group ?? null;
+      const groups: GroupModel[] = apiGroups.map(({ group, teams }) => ({
+        group,
+        teams: teams.map((team) => ({ ...team, isSelectedTeam: team.teamId === teamId })),
+      }));
 
-    return { teamId, selectedGroup, groups };
+      const selectedGroup =
+        groups.find(({ teams }) => teams.some((team) => team.isSelectedTeam))?.group ?? null;
+
+      return { teamId, selectedGroup, groups };
+    } catch (error) {
+      throw ErrorUtils.mapWorldCupApiError(error, GROUPS_API_ERROR_STATUS_MAP, GROUPS_API_ERROR_FALLBACK);
+    }
   }
 }

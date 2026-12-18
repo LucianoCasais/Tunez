@@ -9,6 +9,7 @@ import type {CurrentWorldCupApiResponse,TeamCatalogApiItem,TeamStatsApiResponse,
 import type { HistoricalRivalApiItem } from '../teams/services/model/rivals-service.interface';
 import { CoachApiItem, CoachProfileApiItem, FormationApiItem, StrategyApiItem } from 'src/teams/services/model/coach-service.interface';
 import { TournamentStatsData,AwardItem, PlayerStatsItem } from '../world-cup/services/model/stats-awards.interface';
+import type { GroupApiItem } from '../world-cup/services/model/groups-service.interface';
 import type { WorldCupMatchApiItem } from '../world-cup/services/model/matches-service.interface';
 import type { WorldCupDetailApiItem } from '../world-cup/services/model/world-cup-history-service.interface';
 import { MatchStrategyApiItem, MatchFormationApiItem, SelectMatchStrategyApiResponse, SelectMatchFormationApiResponse } from '../match/services/helpers/match-tactics.interface';
@@ -125,8 +126,8 @@ export class WorldCupFeatureApiService extends AbstractBaseService {
   }
 
   
-  public async getCurrentGroups(): Promise<any[]> {
-    return this.getEndpointData<any[]>('/world-cup/current/groups');
+  public async getCurrentGroups(): Promise<GroupApiItem[]> {
+    return this.getEndpointData<GroupApiItem[]>('/world-cup/current/groups');
   }
 
   public async getCurrentMatches(): Promise<WorldCupMatchApiItem[]> {
