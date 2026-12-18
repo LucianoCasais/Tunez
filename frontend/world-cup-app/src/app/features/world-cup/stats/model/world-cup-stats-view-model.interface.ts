@@ -1,11 +1,25 @@
-import {
-  StatsAwardItem,
-  StatsLeaderboardItem,
-  StatsPodiumItem,
-} from './world-cup-stats-api.interface';
+import { StatsAwardApiItem, StatsLeaderboardApiItem } from './world-cup-stats-api.interface';
+
+export interface StatsPodiumItem {
+  place: 'CHAMPION' | 'RUNNER_UP' | 'THIRD_PLACE';
+  placeLabel: string;
+  medal: string;
+  teamId: string;
+  teamName: string;
+  flag: string;
+}
+
+export interface StatsLeaderboardItem extends StatsLeaderboardApiItem {
+  rank: number;
+  teamFlag: string;
+}
+
+export interface StatsAwardItem extends StatsAwardApiItem {
+  icon: string;
+  teamFlag: string;
+}
 
 export interface WorldCupStatsViewModel {
-  lang: 'es' | 'en';
   loading: boolean;
   errorMessage: string;
   showNoDataState: boolean;

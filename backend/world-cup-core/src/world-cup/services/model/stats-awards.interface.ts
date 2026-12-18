@@ -21,6 +21,10 @@ export interface AwardItem {
   redCards?: number;
 }
 
+export interface AwardModel extends AwardItem {
+  title: string;
+}
+
 export interface PlayerStatsItem {
   playerId: string;
   playerName: string;
