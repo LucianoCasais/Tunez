@@ -175,6 +175,7 @@ if (this.chatTimeline.length === 0 && this.partido) {
 
     this.finalChatService.cambiarEstrategiaPartido(nuevaEstrategia).subscribe({
       next: () => {
+        this.sincronizarTactica();
         console.log('Estrategia actualizada con éxito en el backend.');
       }
     });
@@ -191,9 +192,17 @@ if (this.chatTimeline.length === 0 && this.partido) {
 
     this.finalChatService.cambiarFormacionPartido(nuevaFormacion).subscribe({
       next: () => {
+        this.sincronizarTactica();
         console.log('Formación actualizada con éxito en el backend.');
       }
     });
+  }
+
+  private sincronizarTactica(): void {
+    if (!this.partido) return;
+
+    this.estrategiaSeleccionada = this.partido.teamStrategy || '';
+    this.formacionSeleccionada = this.partido.teamFormation || '';
   }
 
   private configurarAutoScrollReactivo(): void {

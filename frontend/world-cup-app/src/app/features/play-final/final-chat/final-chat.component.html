@@ -89,7 +89,7 @@
           (change)="onEstrategiaCambiada($event)"
           [disabled]="vm.sending || vm.changingTactic">
     <option value="" disabled>Seleccionar Estrategia</option>
-    <option *ngFor="let est of estrategiasDisponibles" [value]="est.strategy">
+    <option *ngFor="let est of estrategiasDisponibles" [value]="est.strategy" [selected]="est.strategy === estrategiaSeleccionada">
       {{ est.strategy }}
     </option>
   </select>
@@ -100,7 +100,7 @@
           (change)="onFormacionCambiada($event)"
           [disabled]="vm.sending || vm.changingTactic">
     <option value="" disabled>Seleccionar Formación</option>
-    <option *ngFor="let form of formacionesDisponibles" [value]="form.formation">
+    <option *ngFor="let form of formacionesDisponibles" [value]="form.formation" [selected]="form.formation === formacionSeleccionada">
       {{ form.formation }}
     </option>
   </select>

@@ -176,6 +176,7 @@ public cargarEstrategiasDisponibles(): Observable<void> {
           const minutoActual = this.pageState.data.minute ?? 0;
           const turnoActual = this.pageState.data.turn ?? 0;
           this.pageState.data.teamStrategy = data.strategy;
+          this.pageState.data.teamFormation = data.formation || this.pageState.data.teamFormation;
           
           this.chatTimeline.push({
             type: 'INFO',
