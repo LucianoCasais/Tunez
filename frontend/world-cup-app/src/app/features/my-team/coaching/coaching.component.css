@@ -282,8 +282,7 @@ tr:hover {
 }
 
 .tun-flag {
-  background-image: url(https://static.vecteezy.com/system/resources/previews/011/600/483/original/tunisia-flag-waving-background-for-patriotic-and-national-design-vector.jpg) ;
-  
+  background-image: url('/assets/flags/tun.svg');
 }
 
 @media (max-width: 960px) {
